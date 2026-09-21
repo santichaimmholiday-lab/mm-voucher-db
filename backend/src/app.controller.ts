@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Head } from '@nestjs/common';
 import { PrismaService } from './prisma/prisma.service';
 
 @Controller('api/health')
@@ -8,7 +8,13 @@ export class AppController {
   @Get()
   async checkHealth() {
     // Query DB to keep Supabase awake
-    const count = await this.prisma.tb_user.count();
-    return { status: 'OK', timestamp: new Date(), db_awake: true, user_count: count };
+    await this.prisma.tb_user.count();
+    return { status: 'OK' };
+  }
+
+  @Head()
+  async checkHealthHead() {
+    await this.prisma.tb_user.count();
+    return;
   }
 }
