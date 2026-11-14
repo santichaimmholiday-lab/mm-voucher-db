@@ -18,7 +18,7 @@ let MasterLocationsService = class MasterLocationsService {
         this.prisma = prisma;
     }
     async create(createDto, userId, ipAddress) {
-        const existing = await this.prisma.tb_master_location.findFirst({
+        const existingActive = await this.prisma.tb_master_location.findFirst({
             where: {
                 OR: [
                     { location_code: createDto.location_code },
@@ -27,15 +27,24 @@ let MasterLocationsService = class MasterLocationsService {
                 is_deleted: false
             }
         });
-        if (existing) {
+        if (existingActive) {
             throw new common_1.ConflictException(`Location Code ${createDto.location_code} or Name ${createDto.location_name} already exists.`);
+        }
+        let finalCode = createDto.location_code;
+        const existingDeletedCode = await this.prisma.tb_master_location.findUnique({
+            where: { location_code: finalCode }
+        });
+        if (existingDeletedCode) {
+            finalCode = `${finalCode}-${Date.now().toString().slice(-4)}`;
         }
         return this.prisma.tb_master_location.create({
             data: {
                 ...createDto,
+                location_code: finalCode,
                 created_by: userId,
                 is_deleted: false
-            }
+            },
+            include: { locatype: true }
         });
     }
     async findAll() {

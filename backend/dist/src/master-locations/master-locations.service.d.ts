@@ -5,6 +5,23 @@ export declare class MasterLocationsService {
     private readonly prisma;
     constructor(prisma: PrismaService);
     create(createDto: CreateMasterLocationDto, userId: string, ipAddress: string): Promise<{
+        locatype: {
+            locatype_code: string;
+            locatype_name: string;
+            locatype_desc: string | null;
+            id: string;
+            is_deleted: boolean;
+            created_by: string | null;
+            created_ip: string | null;
+            created_at: Date;
+            updated_by: string | null;
+            updated_ip: string | null;
+            updated_at: Date;
+            deleted_by: string | null;
+            deleted_ip: string | null;
+            deleted_at: Date | null;
+        } | null;
+    } & {
         id: string;
         is_deleted: boolean;
         created_by: string | null;

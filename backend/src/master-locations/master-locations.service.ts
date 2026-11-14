@@ -9,8 +9,8 @@ export class MasterLocationsService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(createDto: CreateMasterLocationDto, userId: string, ipAddress: string) {
-    // BR-MAS-001: Duplicate Check
-    const existing = await this.prisma.tb_master_location.findFirst({
+    // ตรวจสอบว่ามีรายการที่ถูกลบแบบ Soft Delete (is_deleted: true) หรือรายการที่ยังใช้งานอยู่หรือไม่
+    const existingActive = await this.prisma.tb_master_location.findFirst({
       where: {
         OR: [
           { location_code: createDto.location_code },
@@ -20,18 +20,28 @@ export class MasterLocationsService {
       }
     });
 
-    if (existing) {
+    if (existingActive) {
       throw new ConflictException(`Location Code ${createDto.location_code} or Name ${createDto.location_name} already exists.`);
     }
 
-    // BR-MAS-003: Audit Trail is handled by passing userId
+    // กรณีมีรหัส location_code ซ้ำกับข้อมูลที่เคยถูกลบไปแล้ว ให้ปรับรหัสอัตโนมัติเพื่อไม่ให้ชน Unique Constraint ในฐานข้อมูล
+    let finalCode = createDto.location_code;
+    const existingDeletedCode = await this.prisma.tb_master_location.findUnique({
+      where: { location_code: finalCode }
+    });
+    if (existingDeletedCode) {
+      finalCode = `${finalCode}-${Date.now().toString().slice(-4)}`;
+    }
+
+    // บันทึกข้อมูลสถานที่ใหม่พร้อมระบุผู้สร้าง (Audit Trail)
     return this.prisma.tb_master_location.create({
       data: {
         ...createDto,
+        location_code: finalCode,
         created_by: userId,
-        // In actual implementation, we might log IP to a separate audit table or keep it if requested
         is_deleted: false
-      }
+      },
+      include: { locatype: true }
     });
   }
 
