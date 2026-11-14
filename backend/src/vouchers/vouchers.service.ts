@@ -261,7 +261,7 @@ export class VouchersService {
     const settings = await this.prisma.tb_system_settings.findFirst() || {};
 
     // Public URL that the QR code points to
-    const baseUrl = process.env.FRONTEND_URL || 'https://mm-voucher-delta.vercel.app';
+    const baseUrl = process.env.FRONTEND_URL || 'https://mm-voucher-db.vercel.app';
     const publicUrl = `${baseUrl}/api/vouchers/${id}/pdf`;
     const qrCodeBase64 = await QRCode.toDataURL(publicUrl, { margin: 1 });
 
@@ -277,7 +277,7 @@ export class VouchersService {
     const voucher = await this.findOne(id);
     const settings = await this.prisma.tb_system_settings.findFirst() || {};
 
-    const baseUrl = process.env.FRONTEND_URL || 'https://mm-voucher-delta.vercel.app';
+    const baseUrl = process.env.FRONTEND_URL || 'https://mm-voucher-db.vercel.app';
     const publicUrl = `${baseUrl}/api/vouchers/${id}/mobile`;
     const qrCodeBase64 = await QRCode.toDataURL(publicUrl, { margin: 1 });
 

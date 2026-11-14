@@ -4,8 +4,6 @@ export declare class AppController {
     constructor(prisma: PrismaService);
     checkHealth(): Promise<{
         status: string;
-        timestamp: Date;
-        db_awake: boolean;
-        user_count: number;
     }>;
+    checkHealthHead(): Promise<void>;
 }

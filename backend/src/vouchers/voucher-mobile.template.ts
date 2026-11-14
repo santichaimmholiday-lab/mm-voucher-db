@@ -7,6 +7,19 @@ const formatDate = (dateStr: string): string => {
   return `${day}/${month}/${year}`;
 };
 
+const getCalculatedNights = (voucher: any): string | number => {
+  if (voucher.nights !== undefined && voucher.nights !== null) return voucher.nights;
+  if (voucher.check_in_date && voucher.check_out_date) {
+    const checkIn = new Date(voucher.check_in_date);
+    const checkOut = new Date(voucher.check_out_date);
+    if (!isNaN(checkIn.getTime()) && !isNaN(checkOut.getTime())) {
+      const diffDays = Math.round((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays >= 0) return diffDays;
+    }
+  }
+  return '-';
+};
+
 // Cute SVG Icons
 const Icons = {
   user: `<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
@@ -259,16 +272,16 @@ export const generateMobileVoucherHtml = (voucher: any, settings: any, qrCodeBas
         <div class="header-top">
           ${finalLogo ? `<img class="logo-img" src="${finalLogo}" alt="Logo" />` : ''}
           <div class="company-info">
-            <div class="company-title">MM HOLIDAYS CO., LTD.</div>
-            <div>256/4 Silom Road, Suriyawong, Bangrak, Bangkok 10500 Thailand</div>
-            <div>Tel: +662-635-6944-5 Mobile: +66 87-5178432 | Email: mmholidaysbkk@gmail.com</div>
-            <div>TAT License: No.14/00733</div>
+            <div class="company-title">${settings.company_name || 'MM HOLIDAYS CO., LTD.'}</div>
+            <div>${settings.company_address || '256/4 Silom Road, Suriyawong, Bangrak, Bangkok 10500 Thailand'}</div>
+            <div>Tel: ${settings.company_tel || '+662-635-6944-5 Mobile: +66 87-5178432'} | Web: ${settings.company_web || 'www.mmholidays.com'}</div>
+            <div>Email: ${settings.company_email || 'mmholidaysbkk@gmail.com'} | TAT License: ${settings.tat_license || 'No.14/00733'}</div>
           </div>
         </div>
         
         <div class="title-row">
-          <h1>🌴 VOUCHER ☀️</h1>
-          <p>😊 Have a wonderful trip! 🤍</p>
+          <h1>🌴 SERVICE VOUCHER ☀️</h1>
+          <p>😊 BEST WISHES FROM MM HOLIDAYS 🤍</p>
         </div>
 
         <div class="info-grid">
@@ -312,9 +325,13 @@ export const generateMobileVoucherHtml = (voucher: any, settings: any, qrCodeBas
           
           <div class="details-grid">
             ${voucher.voucher_type === 'HOTEL' ? `
-              <div class="d-item full">
+              <div class="d-item">
                 <div class="d-label">Hotel Name</div>
                 <div class="d-val" style="font-size: 16px;">${voucher.hotel?.location_name || '-'}</div>
+              </div>
+              <div class="d-item">
+                <div class="d-label">Address</div>
+                <div class="d-val">${voucher.hotel?.location_address || '-'}</div>
               </div>
               <div class="d-item">
                 <div class="d-label">Check in Date</div>
@@ -325,12 +342,12 @@ export const generateMobileVoucherHtml = (voucher: any, settings: any, qrCodeBas
                 <div class="d-val">${formatDate(voucher.check_out_date)}</div>
               </div>
               <div class="d-item">
-                <div class="d-label">Nights</div>
-                <div class="d-val">${voucher.nights || '-'}</div>
+                <div class="d-label">Number of Nights</div>
+                <div class="d-val">${getCalculatedNights(voucher)}</div>
               </div>
               <div class="d-item">
-                <div class="d-label">Rooms</div>
-                <div class="d-val">${voucher.rooms || '-'}</div>
+                <div class="d-label">Number of Rooms</div>
+                <div class="d-val">${voucher.rooms ?? '-'}</div>
               </div>
               <div class="d-item">
                 <div class="d-label">Type of Room</div>
@@ -390,17 +407,17 @@ export const generateMobileVoucherHtml = (voucher: any, settings: any, qrCodeBas
             </div>
             
             <div class="d-item">
-              <div class="d-label">Confirmation By</div>
-              <div class="d-val">${voucher.voucher_company || '-'}</div>
-            </div>
-            <div class="d-item">
               <div class="d-label">Payment By</div>
               <div class="d-val">${voucher.payment_by || '-'}</div>
+            </div>
+            <div class="d-item">
+              <div class="d-label">Confirmation By</div>
+              <div class="d-val">${voucher.conf_by || voucher.voucher_company || '-'}</div>
             </div>
           </div>
           
           <div class="d-highlight">
-            <div class="d-highlight-label">${Icons.check} Inclusions / Remarks</div>
+            <div class="d-highlight-label">${Icons.check} Special Request / Remark:</div>
             <div style="font-size: 13px; font-weight: 500;">
               ${voucher.remarks || '-'}
             </div>

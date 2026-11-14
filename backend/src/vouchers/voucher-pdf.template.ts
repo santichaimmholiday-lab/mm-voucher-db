@@ -7,6 +7,19 @@ const formatDate = (dateStr: string): string => {
   return `${day}/${month}/${year}`;
 };
 
+const getCalculatedNights = (voucher: any): string | number => {
+  if (voucher.nights !== undefined && voucher.nights !== null) return voucher.nights;
+  if (voucher.check_in_date && voucher.check_out_date) {
+    const checkIn = new Date(voucher.check_in_date);
+    const checkOut = new Date(voucher.check_out_date);
+    if (!isNaN(checkIn.getTime()) && !isNaN(checkOut.getTime())) {
+      const diffDays = Math.round((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24));
+      if (diffDays >= 0) return diffDays;
+    }
+  }
+  return '-';
+};
+
 export const generateVoucherHtml = (voucher: any, settings: any, generatedQrCodeBase64: string): string => {
   const issueDate = formatDate(voucher.voucher_issue_date);
 
@@ -33,8 +46,8 @@ export const generateVoucherHtml = (voucher: any, settings: any, generatedQrCode
           <td class="label">Check out Date :</td><td class="value">${formatDate(voucher.check_out_date)}</td>
         </tr>
         <tr>
-          <td class="label">Number of Nights :</td><td class="value">${voucher.nights || '-'}</td>
-          <td class="label">Number of Rooms :</td><td class="value">${voucher.rooms || '-'}</td>
+          <td class="label">Number of Nights :</td><td class="value">${getCalculatedNights(voucher)}</td>
+          <td class="label">Number of Rooms :</td><td class="value">${voucher.rooms ?? '-'}</td>
         </tr>
         <tr>
           <td class="label">Type of Room :</td><td class="value">${voucher.room_type || '-'}</td>
@@ -171,10 +184,11 @@ export const generateVoucherHtml = (voucher: any, settings: any, generatedQrCode
         body {
           margin: 0; padding: 0;
           font-family: 'Noto Sans Thai', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-          width: 210mm; height: 297mm; position: relative; background: white;
+          width: 210mm; height: 296.5mm; position: relative; background: white;
+          overflow: hidden;
         }
         .a5-container {
-          width: 210mm; height: 148.5mm; /* Exactly half of A4 */
+          width: 210mm; height: 148.2mm; /* Exactly half of A4 without overflow */
           box-sizing: border-box; padding: 10mm 15mm; position: relative;
         }
         .a5-container.top-half { border-bottom: 1px dashed #ccc; }

@@ -18,8 +18,12 @@ let AppController = class AppController {
         this.prisma = prisma;
     }
     async checkHealth() {
-        const count = await this.prisma.tb_user.count();
-        return { status: 'OK', timestamp: new Date(), db_awake: true, user_count: count };
+        await this.prisma.tb_user.count();
+        return { status: 'OK' };
+    }
+    async checkHealthHead() {
+        await this.prisma.tb_user.count();
+        return;
     }
 };
 exports.AppController = AppController;
@@ -29,6 +33,12 @@ __decorate([
     __metadata("design:paramtypes", []),
     __metadata("design:returntype", Promise)
 ], AppController.prototype, "checkHealth", null);
+__decorate([
+    (0, common_1.Head)(),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", Promise)
+], AppController.prototype, "checkHealthHead", null);
 exports.AppController = AppController = __decorate([
     (0, common_1.Controller)('api/health'),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService])

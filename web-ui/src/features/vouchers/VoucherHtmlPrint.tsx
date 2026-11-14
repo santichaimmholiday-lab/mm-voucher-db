@@ -40,9 +40,22 @@ export const VoucherHtmlPrint: React.FC = () => {
 
   const publicUrl = `${window.location.origin}/api/vouchers/${id}/pdf`;
 
+  const getCalculatedNights = () => {
+    if (voucher.nights !== undefined && voucher.nights !== null) return voucher.nights;
+    if (voucher.check_in_date && voucher.check_out_date) {
+      const checkIn = new Date(voucher.check_in_date);
+      const checkOut = new Date(voucher.check_out_date);
+      if (!isNaN(checkIn.getTime()) && !isNaN(checkOut.getTime())) {
+        const diffDays = Math.round((checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24));
+        if (diffDays >= 0) return diffDays;
+      }
+    }
+    return '-';
+  };
+
   let paxParts = [];
   if (voucher.pax_adult > 0) paxParts.push(`${voucher.pax_adult} Adult`);
-  if (voucher.pax_child > 0) paxParts.push(`${voucher.pax_child} Chd-(${voucher.child_age || '-'}) `);
+  if (voucher.pax_child > 0) paxParts.push(`${voucher.pax_child} Chd-(${voucher.child_age || '-'})`);
   if (voucher.pax_infant > 0) paxParts.push(`${voucher.pax_infant} Infant`);
   const paxString = paxParts.join(' / ');
 
@@ -131,21 +144,21 @@ export const VoucherHtmlPrint: React.FC = () => {
               )}
             </div>
             <div className="text-right text-sky-900 font-mali">
-              <h1 className="font-bold text-lg uppercase mb-1">{settings?.company_name || 'MM HOLIDAYS CO.,LTD.'}</h1>
+              <h1 className="font-bold text-lg uppercase mb-1">{settings?.company_name || 'MM HOLIDAYS CO., LTD.'}</h1>
               <p className="text-xs">{settings?.company_address}</p>
-              <p className="text-xs">Tel: {settings?.company_tel} | Email: {settings?.company_email}</p>
-              <p className="text-xs">TAT License: {settings?.tat_license}</p>
+              <p className="text-xs">Tel: {settings?.company_tel} | Web: {settings?.company_web || 'www.mmholidays.com'}</p>
+              <p className="text-xs">Email: {settings?.company_email} | TAT License: {settings?.tat_license}</p>
             </div>
           </div>
 
           <div className="text-center mb-2 relative z-10">
             <h2 className="text-3xl font-black text-sky-500 font-mali tracking-widest uppercase drop-shadow-sm flex justify-center items-center gap-2">
               <Palmtree className="w-8 h-8 text-emerald-400" />
-              VOUCHER
+              SERVICE VOUCHER
               <Sun className="w-8 h-8 text-yellow-400" />
             </h2>
             <p className="font-mali text-pink-500 font-bold mt-1 text-sm flex justify-center items-center gap-1">
-              <Smile className="w-4 h-4" /> Have a wonderful trip! <Heart className="w-4 h-4" />
+              <Smile className="w-4 h-4" /> BEST WISHES FROM MM HOLIDAYS <Heart className="w-4 h-4" />
             </p>
           </div>
 
@@ -182,7 +195,7 @@ export const VoucherHtmlPrint: React.FC = () => {
               <div className="bg-amber-100 p-2 rounded-full text-amber-500"><Calendar className="w-5 h-5" /></div>
               <div>
                 <p className="text-[10px] text-gray-500 uppercase font-bold leading-none">Issue Date</p>
-                <p className="font-mali text-sm font-bold text-amber-800 leading-tight mt-1">{voucher.voucher_issue_date ? format(new Date(voucher.voucher_issue_date), 'dd MMM yyyy') : '-'}</p>
+                <p className="font-mali text-sm font-bold text-amber-800 leading-tight mt-1">{voucher.voucher_issue_date ? format(new Date(voucher.voucher_issue_date), 'dd/MM/yyyy') : '-'}</p>
               </div>
             </div>
           </div>
@@ -203,13 +216,14 @@ export const VoucherHtmlPrint: React.FC = () => {
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Address</span> <span className="text-purple-900 font-bold leading-tight">{voucher.hotel?.location_address || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Check-in Date</span> <span className="font-bold text-purple-900 leading-tight">{voucher.check_in_date ? format(new Date(voucher.check_in_date), 'dd/MM/yyyy') : '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Check-out Date</span> <span className="font-bold text-purple-900 leading-tight">{voucher.check_out_date ? format(new Date(voucher.check_out_date), 'dd/MM/yyyy') : '-'}</span></div>
+                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Number of Nights</span> <span className="text-purple-900 font-bold leading-tight">{getCalculatedNights()}</span></div>
+                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Number of Rooms</span> <span className="text-purple-900 font-bold leading-tight">{voucher.rooms ?? voucher.number_of_rooms ?? '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Room Type</span> <span className="text-purple-900 font-bold leading-tight">{voucher.room_type || '-'}</span></div>
-                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">No. of Rooms</span> <span className="text-purple-900 font-bold leading-tight">{voucher.number_of_rooms || '-'} Room(s)</span></div>
-                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Booking Conf No</span> <span className="text-purple-900 font-bold leading-tight">{voucher.conf_no || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Breakfast</span> <span className="text-purple-900 font-bold leading-tight">{voucher.breakfast || '-'}</span></div>
+                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Confirmation Number</span> <span className="text-purple-900 font-bold leading-tight">{voucher.conf_no || '-'}</span></div>
+                  <div className="flex flex-col"></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Payment By</span> <span className="text-purple-900 font-bold leading-tight">{voucher.payment_by || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Confirmation By</span> <span className="text-purple-900 font-bold leading-tight">{voucher.conf_by || '-'}</span></div>
-                  <div className="flex flex-col col-span-2 bg-purple-50 p-2 rounded-lg border border-purple-100 mt-1"><span className="text-[10px] text-purple-400 uppercase font-sans font-bold leading-none mb-1"><CheckCircle2 className="w-3 h-3 inline" /> Inclusions</span> <span className="text-purple-900 font-bold leading-tight">{voucher.hotel_inclusion || '-'}</span></div>
                 </div>
               )}
 
@@ -223,7 +237,6 @@ export const VoucherHtmlPrint: React.FC = () => {
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">No. of Person</span> <span className="text-purple-900 font-bold leading-tight">{voucher.person_count || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Payment By</span> <span className="text-purple-900 font-bold leading-tight">{voucher.payment_by || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Confirmation By</span> <span className="text-purple-900 font-bold leading-tight">{voucher.conf_by || '-'}</span></div>
-                  <div className="flex flex-col col-span-2 bg-purple-50 p-2 rounded-lg border border-purple-100 mt-1"><span className="text-[10px] text-purple-400 uppercase font-sans font-bold leading-none mb-1"><CheckCircle2 className="w-3 h-3 inline" /> Inclusions</span> <span className="text-purple-900 font-bold leading-tight">{voucher.tour_inclusion || '-'}</span></div>
                 </div>
               )}
 
@@ -248,7 +261,6 @@ export const VoucherHtmlPrint: React.FC = () => {
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Confirmation Number</span> <span className="text-purple-900 font-bold leading-tight">{voucher.conf_no || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Payment By</span> <span className="text-purple-900 font-bold leading-tight">{voucher.payment_by || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Confirmation By</span> <span className="text-purple-900 font-bold leading-tight">{voucher.conf_by || '-'}</span></div>
-                  <div className="flex flex-col col-span-2 bg-purple-50 p-2 rounded-lg border border-purple-100 mt-1"><span className="text-[10px] text-purple-400 uppercase font-sans font-bold leading-none mb-1"><CheckCircle2 className="w-3 h-3 inline" /> Inclusions</span> <span className="text-purple-900 font-bold leading-tight">{voucher.attraction_inclusion || '-'}</span></div>
                 </div>
               )}
             </div>
@@ -258,7 +270,7 @@ export const VoucherHtmlPrint: React.FC = () => {
             <span className="bg-yellow-200 p-1 rounded-full text-yellow-700 shrink-0"><Smile className="w-4 h-4" /></span>
             <div>
               <span className="font-bold text-[10px] uppercase text-yellow-800 leading-none">Special Request / Remark:</span>
-              <p className="font-mali text-yellow-900 mt-1 text-xs leading-tight">{voucher.voucher_remark || 'No special requests. Have a great time!'}</p>
+              <p className="font-mali text-yellow-900 mt-1 text-xs leading-tight whitespace-pre-wrap">{voucher.remarks || voucher.voucher_remark || '-'}</p>
             </div>
           </div>
 
@@ -267,7 +279,10 @@ export const VoucherHtmlPrint: React.FC = () => {
             
             <div className="w-3/5 text-xs bg-red-50 p-3 rounded-xl border-2 border-red-200 text-red-900 font-mali relative">
               <div className="absolute -top-3 -left-3 bg-red-500 text-white font-sans text-[9px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">Important Note</div>
-              <div className="font-bold mb-1">{settings?.condition_booking || 'NON REFUNDABLE'}</div>
+              <div className="font-bold mb-1">{settings?.condition_booking || 'CONDITION OF BOOKING: NON-REFUNDABLE'}</div>
+              {voucher.voucher_type === 'HOTEL' && settings?.condition_hotel && (
+                <div className="font-bold text-[10px] mt-1">*Hotel Remarks*</div>
+              )}
               <div className="whitespace-pre-wrap leading-tight text-[10px] text-red-800/90">{getConditionText()}</div>
             </div>
 
