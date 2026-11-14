@@ -60,7 +60,7 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
   // ฟังก์ชันบันทึกสถานที่ใหม่ลงฐานข้อมูลอัตโนมัติเมื่อผู้ใช้พิมพ์ชื่อใหม่
   const executeAutoCreate = async (nameToCreate: string, addressToCreate: string) => {
     if (!locatypeId) {
-      toast.error('ไม่พบข้อมูลประเภทสถานที่ กรุณาลองใหม่อีกครั้ง');
+      toast.error('System error: Location type not found');
       return;
     }
 
@@ -80,11 +80,11 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
 
       if (!res.ok) {
         const err = await res.json().catch(() => ({}));
-        throw new Error(err.message || 'ไม่สามารถสร้างรายการใหม่ได้');
+        throw new Error(err.message || 'Failed to create location');
       }
 
       const createdLocation = await res.json();
-      toast.success(`เพิ่ม "${createdLocation.location_name}" ลงในระบบเรียบร้อยแล้ว!`);
+      toast.success(`Added "${createdLocation.location_name}" successfully!`);
 
       // อัปเดตรายการสถานที่และเลือกค่าที่เพิ่งสร้างให้ทันทีโดยอัตโนมัติ
       onLocationsUpdated();
@@ -103,7 +103,7 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
     const trimmed = inputValue.trim();
     if (!trimmed) return;
 
-    // หากเป็นประเภทที่มีที่อยู่ (เช่น HOTEL, ATTRACTION, TOUR) และเลือกด้วย ID ให้เปิดช่องกรอกที่อยู่ด่วน
+    // หากเป็นประเภทที่มีที่อยู่ (เช่น HOTEL) และเลือกด้วย ID ให้เปิดช่องกรอกที่อยู่ด่วน
     if (typeCode === 'HOTEL' && valueKey === 'id') {
       setQuickCreateName(trimmed);
       setQuickCreateAddress('');
@@ -115,7 +115,7 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
 
   const handleAdd = async () => {
     if (!newName) {
-      toast.error('กรุณาระบุชื่อสถานที่ (Name)');
+      toast.error('Name is required');
       return;
     }
     if (!locatypeId) {
@@ -143,7 +143,7 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
         throw new Error(err.message || 'Failed to add location');
       }
       const createdLocation = await res.json();
-      toast.success('เพิ่มข้อมูลเรียบร้อยแล้ว!');
+      toast.success('Location added!');
       setNewName('');
       setNewCode('');
       setNewAddress('');
@@ -158,7 +158,7 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
   };
 
   const handleDelete = async (loc: MasterLocation) => {
-    if (!window.confirm('คุณแน่ใจหรือไม่ว่าต้องการลบรายการนี้?')) return;
+    if (!window.confirm('Are you sure you want to delete this location?')) return;
     try {
       const res = await fetch(`/api/master-locations/${loc.id}`, {
         method: 'DELETE',
@@ -169,7 +169,7 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
       if (valueKey === 'name' && value === loc.location_name) onChange('');
       else if (valueKey === 'id' && value === loc.id) onChange('');
       
-      toast.success('ลบรายการเรียบร้อยแล้ว!');
+      toast.success('Location deleted!');
       onLocationsUpdated();
     } catch (e: any) {
       toast.error(e.message);
@@ -177,10 +177,10 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
   };
 
   const handleEdit = async (loc: MasterLocation) => {
-    const newLocName = window.prompt('แก้ไขชื่อ (Edit Name):', loc.location_name);
+    const newLocName = window.prompt('Edit Name:', loc.location_name);
     if (newLocName === null) return;
 
-    const newLocAddr = window.prompt('แก้ไขที่อยู่ (Edit Address):', loc.location_address || '');
+    const newLocAddr = window.prompt('Edit Address:', loc.location_address || '');
     if (newLocAddr === null) return;
 
     try {
@@ -193,7 +193,7 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
         })
       });
       if (!res.ok) throw new Error('Failed to update location');
-      toast.success('อัปเดตข้อมูลเรียบร้อยแล้ว!');
+      toast.success('Location updated!');
       onLocationsUpdated();
     } catch (e: any) {
       toast.error(e.message);
@@ -204,7 +204,7 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
     <div className="w-full">
       <label className="block text-sm text-gray-700">
         {label} {required && <span className="text-red-500">*</span>}
-        <span className="text-xs text-gray-400 font-normal ml-2">(พิมพ์ค้นหา หรือพิมพ์ชื่อใหม่แล้วกด Enter เพื่อเพิ่มอัตโนมัติ)</span>
+        <span className="text-xs text-gray-400 font-normal ml-2">(Type to search or press Enter to auto-create new)</span>
       </label>
       <div className="flex space-x-2 mt-1">
         <div className="flex-1">
@@ -222,8 +222,8 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
               onChange(newValue ? newValue.value : '');
             }}
             onCreateOption={handleCreateOption}
-            placeholder={`ค้นหา หรือพิมพ์ชื่อ ${label} ใหม่เพื่อเพิ่มทันที...`}
-            formatCreateLabel={(inputValue) => `➕ เพิ่ม "${inputValue}" เป็น ${label} ใหม่ทันที`}
+            placeholder={`Search or type new ${label}...`}
+            formatCreateLabel={(inputValue) => `+ Create "${inputValue}"`}
             styles={{
               control: (base) => ({
                 ...base,
@@ -248,14 +248,14 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
         <div className="mt-1.5 text-xs text-gray-600 bg-gray-50 px-3 py-1.5 rounded border border-gray-200 flex justify-between items-center">
           <div>
             <span className="font-semibold text-gray-700">Address: </span>
-            {selectedLocation.location_address || <span className="text-amber-600 italic">ยังไม่ได้ระบุที่อยู่โรงแรม</span>}
+            {selectedLocation.location_address || <span className="text-amber-600 italic">No address specified</span>}
           </div>
           <button
             type="button"
             onClick={() => handleEdit(selectedLocation)}
             className="text-blue-600 hover:underline ml-2 font-medium flex-shrink-0"
           >
-            แก้ไขที่อยู่
+            Edit Address
           </button>
         </div>
       )}
@@ -265,24 +265,24 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
         <div className="mt-2 p-3 bg-blue-50 border border-blue-200 rounded-md shadow-sm space-y-2">
           <div className="flex justify-between items-center">
             <span className="text-sm font-bold text-blue-900">
-              ➕ เพิ่ม{label}ใหม่: <span className="underline">{quickCreateName}</span>
+              + Create New {label}: <span className="underline">{quickCreateName}</span>
             </span>
             <button
               type="button"
               onClick={() => setQuickCreateName(null)}
               className="text-xs text-gray-500 hover:text-gray-700"
             >
-              ✕ ยกเลิก
+              ✕ Cancel
             </button>
           </div>
           <div>
             <label className="block text-xs font-medium text-blue-800 mb-1">
-              ที่อยู่โรงแรม / เบอร์โทรศัพท์ (Address) - จะแสดงบนใบ Service Voucher:
+              Hotel Address / Tel (Displayed on Service Voucher):
             </label>
             <input
               type="text"
               autoFocus
-              placeholder="กรอกที่อยู่และเบอร์โทรโรงแรม (หรือเว้นว่างไว้แล้วกดบันทึกได้เลย)..."
+              placeholder="Enter hotel address and phone number (optional)..."
               value={quickCreateAddress}
               onChange={(e) => setQuickCreateAddress(e.target.value)}
               onKeyDown={(e) => {
@@ -301,7 +301,7 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
               onClick={() => executeAutoCreate(quickCreateName, quickCreateAddress)}
               className="bg-blue-600 text-white px-4 py-1.5 text-sm rounded hover:bg-blue-700 font-medium disabled:opacity-50"
             >
-              {isCreating ? 'กำลังบันทึก...' : '✓ บันทึกและเลือกใช้ทันที'}
+              {isCreating ? 'Saving...' : '✓ Save & Select'}
             </button>
           </div>
         </div>
@@ -330,7 +330,7 @@ export const InlineLocationManager: React.FC<Props> = ({ label, typeCode, value,
             <div className="flex space-x-2">
               <input 
                 type="text" 
-                placeholder="Code (เว้นว่างให้สร้างอัตโนมัติได้)" 
+                placeholder="Code (Auto if blank)" 
                 value={newCode}
                 onChange={(e) => setNewCode(e.target.value)}
                 className="w-1/3 p-2 text-sm border rounded"
