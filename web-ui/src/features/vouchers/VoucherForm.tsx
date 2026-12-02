@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CreateVoucherPayload, MasterLocation } from './types';
-import { InlineLocationManager } from './InlineLocationManager';
+import { CreateVoucherPayload } from './types';
 import toast from 'react-hot-toast';
 import { usePermissions } from '../../hooks/usePermissions';
 
@@ -13,31 +12,32 @@ interface Props {
 
 export const VoucherForm: React.FC<Props> = ({ isLoading, initialData, onSubmit, onCancel }) => {
   const { canPrint } = usePermissions();
-  const [locations, setLocations] = useState<MasterLocation[]>([]);
-  
-  const [formData, setFormData] = useState<Partial<CreateVoucherPayload>>(initialData || {
-    voucher_issue_date: new Date().toISOString().substring(0, 10),
-    voucher_status: 'Confirmed',
-    voucher_type: 'HOTEL',
-    voucher_guest_name: '',
-    voucher_company: '',
-    guest_mobile: '',
-    pax_adult: 2,
-    pax_child: 0,
-    child_age: '',
-    pax_infant: 0,
+
+  // ดึงข้อมูลเริ่มต้นโดยรองรับทั้งคอลัมน์ Text ใหม่และข้อมูล relation เดิม (สำหรับ Voucher เก่า)
+  const [formData, setFormData] = useState<Partial<CreateVoucherPayload>>(() => {
+    if (initialData) {
+      return {
+        ...initialData,
+        hotel_name: initialData.hotel_name || initialData.hotel?.location_name || '',
+        hotel_address: initialData.hotel_address || initialData.hotel?.location_address || '',
+        attraction_name: initialData.attraction_name || initialData.attraction?.location_name || '',
+        tour_name: initialData.tour_name || initialData.tour?.location_name || '',
+        pickup_location: initialData.pickup_location || initialData.pickup_hotel?.location_name || '',
+      };
+    }
+    return {
+      voucher_issue_date: new Date().toISOString().substring(0, 10),
+      voucher_status: 'Confirmed',
+      voucher_type: 'HOTEL',
+      voucher_guest_name: '',
+      voucher_company: '',
+      guest_mobile: '',
+      pax_adult: 2,
+      pax_child: 0,
+      child_age: '',
+      pax_infant: 0,
+    };
   });
-
-  const fetchLocations = () => {
-    fetch('/api/master-locations', { headers: {  }})
-      .then(r => r.json())
-      .then(data => setLocations(data || []))
-      .catch(() => toast.error('Failed to load master locations'));
-  };
-
-  useEffect(() => {
-    fetchLocations();
-  }, []);
 
   // Fetch next voucher number preview for new vouchers
   useEffect(() => {
@@ -74,13 +74,13 @@ export const VoucherForm: React.FC<Props> = ({ isLoading, initialData, onSubmit,
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.voucher_guest_name) {
+    if (!formData.voucher_guest_name?.trim()) {
       toast.error('Guest name is required');
       return;
     }
 
-    if (formData.voucher_type === 'HOTEL' && !formData.hotel_id) {
-      toast.error('Please select a Hotel');
+    if (formData.voucher_type === 'HOTEL' && !formData.hotel_name?.trim()) {
+      toast.error('Hotel name is required');
       return;
     }
 
@@ -89,24 +89,28 @@ export const VoucherForm: React.FC<Props> = ({ isLoading, initialData, onSubmit,
       return;
     }
 
-    if (formData.voucher_type === 'SHARING TOUR' && !formData.tour_id) {
-      toast.error('Please select a Tour');
+    if (formData.voucher_type === 'SHARING TOUR' && !formData.tour_name?.trim()) {
+      toast.error('Tour name is required');
       return;
     }
 
-    if (formData.voucher_type === 'LOCAL ATTRACTION' && !formData.attraction_id) {
-      toast.error('Please select an Attraction');
+    if (formData.voucher_type === 'LOCAL ATTRACTION' && !formData.attraction_name?.trim()) {
+      toast.error('Attraction name is required');
       return;
     }
     
-    // Convert to strict dates where needed before submit
-    const payload = { ...formData };
+    // แปลงวันที่ให้อยู่ในรูปแบบ ISO ก่อนส่งไปยัง Backend
+    const payload: any = { ...formData };
     if (payload.voucher_issue_date) payload.voucher_issue_date = new Date(payload.voucher_issue_date).toISOString();
     if (payload.check_in_date) payload.check_in_date = new Date(payload.check_in_date).toISOString();
     if (payload.check_out_date) payload.check_out_date = new Date(payload.check_out_date).toISOString();
     if (payload.visit_date) payload.visit_date = new Date(payload.visit_date).toISOString();
 
-    // Clean up empty relational fields to undefined so Prisma ignores them or sets to null
+    // ตัดฟิลด์ relation แบบอ่านอย่างเดียวออก และล้างคอลัมน์ FK เดิมที่ว่าง
+    delete payload.hotel;
+    delete payload.attraction;
+    delete payload.tour;
+    delete payload.pickup_hotel;
     if (!payload.hotel_id) delete payload.hotel_id;
     if (!payload.attraction_id) delete payload.attraction_id;
     if (!payload.tour_id) delete payload.tour_id;
@@ -114,10 +118,6 @@ export const VoucherForm: React.FC<Props> = ({ isLoading, initialData, onSubmit,
 
     onSubmit(payload as CreateVoucherPayload);
   };
-
-  const hotels = locations.filter(l => l.locatype?.locatype_code === 'HOTEL');
-  const attractions = locations.filter(l => l.locatype?.locatype_code === 'ATTRACTION');
-  const tours = locations.filter(l => l.locatype?.locatype_code === 'TOUR');
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
@@ -212,14 +212,24 @@ export const VoucherForm: React.FC<Props> = ({ isLoading, initialData, onSubmit,
         {formData.voucher_type === 'HOTEL' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <InlineLocationManager
-                label="Hotel"
-                typeCode="HOTEL"
-                value={formData.hotel_id || ''}
-                onChange={val => handleChange('hotel_id', val)}
-                locations={locations}
-                onLocationsUpdated={fetchLocations}
-                required={true}
+              <label className="block text-sm text-gray-700">Hotel <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                required
+                placeholder="Enter hotel name..."
+                value={formData.hotel_name || ''}
+                onChange={e => handleChange('hotel_name', e.target.value)}
+                className="mt-1 w-full p-2 border rounded"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <label className="block text-sm text-gray-700">Hotel Address</label>
+              <input
+                type="text"
+                placeholder="Enter hotel address and phone number..."
+                value={formData.hotel_address || ''}
+                onChange={e => handleChange('hotel_address', e.target.value)}
+                className="mt-1 w-full p-2 border rounded"
               />
             </div>
             <div>
@@ -238,28 +248,25 @@ export const VoucherForm: React.FC<Props> = ({ isLoading, initialData, onSubmit,
               <label className="block text-sm text-gray-700">Rooms</label>
               <input type="number" value={formData.rooms || ''} onChange={e => handleChange('rooms', parseInt(e.target.value) || 0)} className="mt-1 w-full p-2 border rounded" />
             </div>
-            <div className="md:col-span-2">
-              <InlineLocationManager
-                label="Room Type"
-                typeCode="ROOM_TYPE"
+            <div>
+              <label className="block text-sm text-gray-700">Room Type</label>
+              <input
+                type="text"
+                placeholder="e.g. Superior Room, Deluxe Room..."
                 value={formData.room_type || ''}
-                onChange={val => handleChange('room_type', val)}
-                locations={locations}
-                onLocationsUpdated={fetchLocations}
-                valueKey="name"
+                onChange={e => handleChange('room_type', e.target.value)}
+                className="mt-1 w-full p-2 border rounded"
               />
             </div>
             <div>
               <label className="block text-sm text-gray-700">Breakfast</label>
-              <select
+              <input
+                type="text"
+                placeholder="e.g. BREAKFAST, NO BREAKFAST..."
                 value={formData.breakfast || ''}
                 onChange={e => handleChange('breakfast', e.target.value)}
-                className="mt-1 w-full p-2 border rounded bg-white"
-              >
-                <option value="">-- Select --</option>
-                <option value="BREAKFAST">BREAKFAST</option>
-                <option value="NO BREAKFAST">NO BREAKFAST</option>
-              </select>
+                className="mt-1 w-full p-2 border rounded"
+              />
             </div>
           </div>
         )}
@@ -267,14 +274,14 @@ export const VoucherForm: React.FC<Props> = ({ isLoading, initialData, onSubmit,
         {formData.voucher_type === 'LOCAL ATTRACTION' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <InlineLocationManager
-                label="Attraction"
-                typeCode="ATTRACTION"
-                value={formData.attraction_id || ''}
-                onChange={val => handleChange('attraction_id', val)}
-                locations={locations}
-                onLocationsUpdated={fetchLocations}
-                required={true}
+              <label className="block text-sm text-gray-700">Attraction <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                required
+                placeholder="Enter attraction name..."
+                value={formData.attraction_name || ''}
+                onChange={e => handleChange('attraction_name', e.target.value)}
+                className="mt-1 w-full p-2 border rounded"
               />
             </div>
             <div>
@@ -295,14 +302,14 @@ export const VoucherForm: React.FC<Props> = ({ isLoading, initialData, onSubmit,
         {formData.voucher_type === 'SHARING TOUR' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="md:col-span-2">
-              <InlineLocationManager
-                label="Tour"
-                typeCode="TOUR"
-                value={formData.tour_id || ''}
-                onChange={val => handleChange('tour_id', val)}
-                locations={locations}
-                onLocationsUpdated={fetchLocations}
-                required={true}
+              <label className="block text-sm text-gray-700">Tour <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                required
+                placeholder="Enter tour name..."
+                value={formData.tour_name || ''}
+                onChange={e => handleChange('tour_name', e.target.value)}
+                className="mt-1 w-full p-2 border rounded"
               />
             </div>
             <div>
@@ -313,18 +320,17 @@ export const VoucherForm: React.FC<Props> = ({ isLoading, initialData, onSubmit,
               <label className="block text-sm text-gray-700">Number of Person</label>
               <input type="number" value={formData.person_count || ''} onChange={e => handleChange('person_count', parseInt(e.target.value) || 0)} className="mt-1 w-full p-2 border rounded" />
             </div>
-              <div>
-                <InlineLocationManager
-                  label="Pick Up Hotel"
-                  typeCode="HOTEL"
-                  value={formData.pickup_location || ''}
-                  onChange={val => handleChange('pickup_location', val)}
-                  locations={locations}
-                  onLocationsUpdated={fetchLocations}
-                  valueKey="name"
-                  required={true}
-                />
-              </div>
+            <div>
+              <label className="block text-sm text-gray-700">Pick Up Hotel <span className="text-red-500">*</span></label>
+              <input
+                type="text"
+                required
+                placeholder="Enter pick up hotel..."
+                value={formData.pickup_location || ''}
+                onChange={e => handleChange('pickup_location', e.target.value)}
+                className="mt-1 w-full p-2 border rounded"
+              />
+            </div>
             <div>
               <label className="block text-sm text-gray-700">Pick Up Time</label>
               <input type="text" placeholder="e.g. 07:30 AM" value={formData.pickup_time || ''} onChange={e => handleChange('pickup_time', e.target.value)} className="mt-1 w-full p-2 border rounded" />

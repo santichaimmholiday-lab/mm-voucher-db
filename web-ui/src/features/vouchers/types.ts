@@ -23,6 +23,8 @@ export interface Voucher {
   pax_infant: number;
 
   hotel_id?: string;
+  hotel_name?: string;
+  hotel_address?: string;
   check_in_date?: string;
   check_out_date?: string;
   nights?: number;
@@ -31,11 +33,13 @@ export interface Voucher {
   breakfast?: string;
 
   attraction_id?: string;
+  attraction_name?: string;
   visit_date?: string;
   person_count?: number;
   entrance_ticket?: string;
 
   tour_id?: string;
+  tour_name?: string;
   pickup_hotel_id?: string;
   pickup_location?: string;
   pickup_time?: string;

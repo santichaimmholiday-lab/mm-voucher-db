@@ -108,7 +108,7 @@ let VouchersService = class VouchersService {
         return `${prefix}${paddedNumber}`;
     }
     async create(createDto, userId) {
-        const { hotel, tour, ...voucherData } = createDto;
+        const { hotel, tour, attraction, pickup_hotel, ...voucherData } = createDto;
         const companyInfo = await this.prisma.tb_customer.findFirst({
             where: { cus_name: voucherData.voucher_company || '', is_deleted: false }
         });
@@ -153,10 +153,13 @@ let VouchersService = class VouchersService {
         let where = { is_deleted: false };
         if (search) {
             where.OR = [
-                { voucher_no: { contains: search } },
-                { voucher_guest_name: { contains: search } },
-                { voucher_company: { contains: search } },
-                { voucher_status: { contains: search } },
+                { voucher_no: { contains: search, mode: 'insensitive' } },
+                { voucher_guest_name: { contains: search, mode: 'insensitive' } },
+                { voucher_company: { contains: search, mode: 'insensitive' } },
+                { voucher_status: { contains: search, mode: 'insensitive' } },
+                { hotel_name: { contains: search, mode: 'insensitive' } },
+                { attraction_name: { contains: search, mode: 'insensitive' } },
+                { tour_name: { contains: search, mode: 'insensitive' } },
             ];
         }
         if (advanced) {
@@ -247,7 +250,7 @@ let VouchersService = class VouchersService {
         return this.auditService.getEntityLogs(id);
     }
     async update(id, updateDto, userId) {
-        const { hotel, tour, attraction, created_at, updated_at, created_by, updated_by, ...voucherData } = updateDto;
+        const { hotel, tour, attraction, pickup_hotel, created_at, updated_at, created_by, updated_by, ...voucherData } = updateDto;
         try {
             return await this.prisma.$transaction(async (tx) => {
                 const oldVoucher = await tx.tb_voucher.findUnique({ where: { id } });

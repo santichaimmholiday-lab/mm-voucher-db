@@ -212,8 +212,8 @@ export const VoucherHtmlPrint: React.FC = () => {
             <div className="font-mali text-gray-700 text-sm">
               {voucher.voucher_type === 'HOTEL' && (
                 <div className="grid grid-cols-2 gap-y-1 gap-x-4">
-                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Hotel Name</span> <span className="font-bold text-purple-900 leading-tight">{voucher.hotel?.location_name || '-'}</span></div>
-                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Address</span> <span className="text-purple-900 font-bold leading-tight">{voucher.hotel?.location_address || '-'}</span></div>
+                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Hotel Name</span> <span className="font-bold text-purple-900 leading-tight">{voucher.hotel_name || voucher.hotel?.location_name || '-'}</span></div>
+                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Address</span> <span className="text-purple-900 font-bold leading-tight">{voucher.hotel_address || voucher.hotel?.location_address || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Check-in Date</span> <span className="font-bold text-purple-900 leading-tight">{voucher.check_in_date ? format(new Date(voucher.check_in_date), 'dd/MM/yyyy') : '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Check-out Date</span> <span className="font-bold text-purple-900 leading-tight">{voucher.check_out_date ? format(new Date(voucher.check_out_date), 'dd/MM/yyyy') : '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Number of Nights</span> <span className="text-purple-900 font-bold leading-tight">{getCalculatedNights()}</span></div>
@@ -229,7 +229,7 @@ export const VoucherHtmlPrint: React.FC = () => {
 
               {(voucher.voucher_type === 'TOUR' || voucher.voucher_type === 'SHARING TOUR') && (
                 <div className="grid grid-cols-2 gap-y-1 gap-x-4">
-                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Tour Name</span> <span className="font-bold text-purple-900 leading-tight">{voucher.tour?.location_name || '-'}</span></div>
+                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Tour Name</span> <span className="font-bold text-purple-900 leading-tight">{voucher.tour_name || voucher.tour?.location_name || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Date of Visit</span> <span className="text-purple-900 font-bold leading-tight">{voucher.visit_date ? format(new Date(voucher.visit_date), 'dd/MM/yyyy') : '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Pick-up Time</span> <span className="text-purple-900 font-bold leading-tight">{voucher.pickup_time || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Pick-up Hotel</span> <span className="text-purple-900 font-bold leading-tight">{voucher.pickup_location || voucher.pickup_hotel?.location_name || '-'}</span></div>
@@ -254,7 +254,7 @@ export const VoucherHtmlPrint: React.FC = () => {
               
               {(voucher.voucher_type === 'ATTRACTION' || voucher.voucher_type === 'LOCAL ATTRACTION') && (
                 <div className="grid grid-cols-2 gap-y-1 gap-x-4">
-                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Attraction</span> <span className="font-bold text-purple-900 leading-tight">{voucher.attraction?.location_name || '-'}</span></div>
+                  <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Attraction</span> <span className="font-bold text-purple-900 leading-tight">{voucher.attraction_name || voucher.attraction?.location_name || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Visit Date</span> <span className="text-purple-900 font-bold leading-tight">{voucher.visit_date ? format(new Date(voucher.visit_date), 'dd/MM/yyyy') : '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">No. of Persons</span> <span className="text-purple-900 font-bold leading-tight">{voucher.person_count || '-'}</span></div>
                   <div className="flex flex-col"><span className="text-[10px] text-gray-400 uppercase font-sans font-bold leading-none mt-1">Entrance Ticket</span> <span className="text-purple-900 font-bold leading-tight">{voucher.entrance_ticket || '-'}</span></div>

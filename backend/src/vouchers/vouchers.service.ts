@@ -69,7 +69,8 @@ export class VouchersService {
   }
 
   async create(createDto: any, userId: string) {
-    const { hotel, tour, ...voucherData } = createDto;
+    // ตัดฟิลด์ relation เดิมออกก่อนบันทึก เพื่อรองรับการบันทึกคอลัมน์ Text ใหม่โดยตรง
+    const { hotel, tour, attraction, pickup_hotel, ...voucherData } = createDto;
 
     const companyInfo = await this.prisma.tb_customer.findFirst({
       where: { cus_name: voucherData.voucher_company || '', is_deleted: false }
@@ -122,10 +123,13 @@ export class VouchersService {
     // 1. Global Search
     if (search) {
       where.OR = [
-        { voucher_no: { contains: search } },
-        { voucher_guest_name: { contains: search } },
-        { voucher_company: { contains: search } },
-        { voucher_status: { contains: search } },
+        { voucher_no: { contains: search, mode: 'insensitive' } },
+        { voucher_guest_name: { contains: search, mode: 'insensitive' } },
+        { voucher_company: { contains: search, mode: 'insensitive' } },
+        { voucher_status: { contains: search, mode: 'insensitive' } },
+        { hotel_name: { contains: search, mode: 'insensitive' } },
+        { attraction_name: { contains: search, mode: 'insensitive' } },
+        { tour_name: { contains: search, mode: 'insensitive' } },
       ];
     }
 
@@ -218,7 +222,8 @@ export class VouchersService {
   }
 
   async update(id: string, updateDto: any, userId: string) {
-    const { hotel, tour, attraction, created_at, updated_at, created_by, updated_by, ...voucherData } = updateDto;
+    // ตัดฟิลด์ relation และฟิลด์ระบบออกก่อนอัปเดต
+    const { hotel, tour, attraction, pickup_hotel, created_at, updated_at, created_by, updated_by, ...voucherData } = updateDto;
 
     try {
         return await this.prisma.$transaction(async (tx) => {

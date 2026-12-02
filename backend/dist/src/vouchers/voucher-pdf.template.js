@@ -40,8 +40,8 @@ const generateVoucherHtml = (voucher, settings, generatedQrCodeBase64) => {
         dynamicBody = `
       <table class="detail-table">
         <tr>
-          <td class="label">Hotel Name :</td><td class="value">${voucher.hotel?.location_name || '-'}</td>
-          <td class="label">Address :</td><td class="value">${voucher.hotel?.location_address || '-'}</td>
+          <td class="label">Hotel Name :</td><td class="value">${voucher.hotel_name || voucher.hotel?.location_name || '-'}</td>
+          <td class="label">Address :</td><td class="value">${voucher.hotel_address || voucher.hotel?.location_address || '-'}</td>
         </tr>
         <tr>
           <td class="label">Check in Date :</td><td class="value">${formatDate(voucher.check_in_date)}</td>
@@ -73,7 +73,7 @@ const generateVoucherHtml = (voucher, settings, generatedQrCodeBase64) => {
         dynamicBody = `
       <table class="detail-table">
         <tr>
-          <td class="label">Attraction Name :</td><td class="value">${voucher.attraction?.location_name || '-'}</td>
+          <td class="label">Attraction Name :</td><td class="value">${voucher.attraction_name || voucher.attraction?.location_name || '-'}</td>
           <td class="label">Date of Visit :</td><td class="value">${formatDate(voucher.visit_date)}</td>
         </tr>
         <tr>
@@ -95,7 +95,7 @@ const generateVoucherHtml = (voucher, settings, generatedQrCodeBase64) => {
         dynamicBody = `
       <table class="detail-table">
         <tr>
-          <td class="label">Tour Name :</td><td class="value">${voucher.tour?.location_name || '-'}</td>
+          <td class="label">Tour Name :</td><td class="value">${voucher.tour_name || voucher.tour?.location_name || '-'}</td>
           <td class="label">Date of Visit :</td><td class="value">${formatDate(voucher.visit_date)}</td>
         </tr>
         <tr>

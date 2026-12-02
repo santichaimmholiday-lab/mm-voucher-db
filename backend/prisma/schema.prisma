@@ -98,6 +98,8 @@ model tb_voucher {
   voucher_type       String
   voucher_company    String?
   hotel_id           String?
+  hotel_name         String?
+  hotel_address      String?
   check_in_date      DateTime?
   check_out_date     DateTime?
   nights             Int?
@@ -105,10 +107,12 @@ model tb_voucher {
   room_type          String?
   breakfast          String?
   attraction_id      String?
+  attraction_name    String?
   visit_date         DateTime?
   person_count       Int?
   entrance_ticket    String?
   tour_id            String?
+  tour_name          String?
   pickup_hotel_id    String?
   pickup_location    String?
   pickup_time        String?

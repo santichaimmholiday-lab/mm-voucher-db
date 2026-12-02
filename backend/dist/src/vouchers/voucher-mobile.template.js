@@ -328,11 +328,11 @@ const generateMobileVoucherHtml = (voucher, settings, qrCodeBase64) => {
             ${voucher.voucher_type === 'HOTEL' ? `
               <div class="d-item">
                 <div class="d-label">Hotel Name</div>
-                <div class="d-val" style="font-size: 16px;">${voucher.hotel?.location_name || '-'}</div>
+                <div class="d-val" style="font-size: 16px;">${voucher.hotel_name || voucher.hotel?.location_name || '-'}</div>
               </div>
               <div class="d-item">
                 <div class="d-label">Address</div>
-                <div class="d-val">${voucher.hotel?.location_address || '-'}</div>
+                <div class="d-val">${voucher.hotel_address || voucher.hotel?.location_address || '-'}</div>
               </div>
               <div class="d-item">
                 <div class="d-label">Check in Date</div>
@@ -363,7 +363,7 @@ const generateMobileVoucherHtml = (voucher, settings, qrCodeBase64) => {
             ${voucher.voucher_type === 'LOCAL ATTRACTION' ? `
               <div class="d-item full">
                 <div class="d-label">Attraction</div>
-                <div class="d-val" style="font-size: 16px;">${voucher.attraction?.location_name || '-'}</div>
+                <div class="d-val" style="font-size: 16px;">${voucher.attraction_name || voucher.attraction?.location_name || '-'}</div>
               </div>
               <div class="d-item">
                 <div class="d-label">Visit Date</div>
@@ -382,7 +382,7 @@ const generateMobileVoucherHtml = (voucher, settings, qrCodeBase64) => {
             ${voucher.voucher_type === 'SHARING TOUR' ? `
               <div class="d-item full">
                 <div class="d-label">Tour Name</div>
-                <div class="d-val" style="font-size: 16px;">${voucher.tour?.location_name || '-'}</div>
+                <div class="d-val" style="font-size: 16px;">${voucher.tour_name || voucher.tour?.location_name || '-'}</div>
               </div>
               <div class="d-item">
                 <div class="d-label">Visit Date</div>
